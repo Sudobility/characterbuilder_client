@@ -60,6 +60,28 @@ describe('CharacterBuilderClient', () => {
     expect(page.pagination.nextCursor).toBeNull();
   });
 
+  it('sends an approved 3D head first and the uploaded likeness second', async () => {
+    const head = 'data:image/jpeg;base64,aGVhZA==';
+    const likeness = 'data:image/jpeg;base64,cGhvdG8=';
+    const { client } = fakeClient((_method, _url, body) => {
+      expect(JSON.parse(body!)).toEqual({
+        kind: 'human',
+        spec: { hairStyle: 'fulani-braids' },
+        params: { lookalikeLevel: 'medium', headModel: true },
+        referenceImage: head,
+        referenceImages: [likeness],
+      });
+      return jsonResponse(200, successResponse({ id: 'job-1' }));
+    });
+    await client.generate({
+      kind: 'human',
+      spec: { hairStyle: 'fulani-braids' },
+      params: { lookalikeLevel: 'medium' },
+      referenceImage: likeness,
+      approvedHead: head,
+    });
+  });
+
   it('maps a 402 to a typed insufficient-credits error', async () => {
     // The canonical envelope carries no error code or details, so the client
     // keys the typed error off the HTTP status alone.

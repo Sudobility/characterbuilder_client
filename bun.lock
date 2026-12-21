@@ -5,7 +5,7 @@
     "": {
       "name": "@sudobility/characterbuilder_client",
       "dependencies": {
-        "@sudobility/characterbuilder_types": "^0.1.22",
+        "@sudobility/characterbuilder_types": "^0.1.23",
       },
       "devDependencies": {
         "@eslint/js": "~10.0.1",
@@ -116,7 +116,7 @@
 
     "@standard-schema/spec": ["@standard-schema/spec@1.1.0", "", {}, "sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w=="],
 
-    "@sudobility/characterbuilder_types": ["@sudobility/characterbuilder_types@0.1.22", "https://npm.pkg.github.com/download/@sudobility/characterbuilder_types/0.1.22/c1a56b3b3604f26608547c355dea241cac41376f", { "dependencies": { "@sudobility/types": "^1.11.3", "zod": "~4.6.5" } }, "sha512-+crjz7BUehc/+rzzKjOqkX0GludxTiKbFEvOP4VxNeiVEHOMvMeuw1FP8dGPyPfus9+iOV75zJnMRv2YnBUmmA=="],
+    "@sudobility/characterbuilder_types": ["@sudobility/characterbuilder_types@0.1.23", "https://npm.pkg.github.com/download/@sudobility/characterbuilder_types/0.1.23/18d4bc3f8a07de94e22d83506afb20eb96c37caf", { "dependencies": { "@sudobility/types": "^1.11.3", "zod": "~4.6.5" } }, "sha512-AVtzMPXUpT++sztboDQG8c7MH6TxPqRalx9hFcPUHA0G2gtJpKKhy1qpLVuST1SGDt1Y5rZ/0p9ObKqmILn6qw=="],
 
     "@sudobility/types": ["@sudobility/types@1.11.3", "https://npm.pkg.github.com/download/@sudobility/types/1.11.3/b7f1501bb89ffdc505bf3114e8d65b55bf8bcee8", {}, "sha512-XswVTxAzl/44OKF45ZB6HN8gEDDsxSlHIjl0feed2JhKRrDtpToHApONa81D2g3s9y5rCyR8LVCjXI3HuBeGRQ=="],
 

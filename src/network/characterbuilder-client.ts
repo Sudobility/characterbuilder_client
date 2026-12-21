@@ -244,10 +244,9 @@ export class CharacterBuilderClient {
           ...request,
           params: { ...request.params, headModel: true },
           referenceImage: approvedHead,
-          referenceImages: [
-            ...(request.referenceImage ? [request.referenceImage] : []),
-            ...(request.referenceImages ?? []),
-          ],
+          referenceImages: request.referenceImage
+            ? [request.referenceImage, ...(request.referenceImages ?? [])]
+            : request.referenceImages,
         }
       : request;
     return this.json<Generation>('POST', ROUTES.generate, undefined, payload);
