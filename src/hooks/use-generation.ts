@@ -5,10 +5,10 @@ import type {
   DescribeRequest,
   DistributionRequest,
   Generation,
-  GenerateRequestInput,
   SheetRequestInput,
 } from '@sudobility/characterbuilder_types';
 import type { PaginatedResponse } from '@sudobility/types';
+import type { GenerationSubmission } from '../network';
 import { useCharacterBuilderClient } from './client-context';
 import { queryKeys } from './query-keys';
 
@@ -29,7 +29,7 @@ export function useGenerate() {
   const client = useCharacterBuilderClient();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (req: GenerateRequestInput) => client.generate(req),
+    mutationFn: (req: GenerationSubmission) => client.generate(req),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: queryKeys.generationLists() });
       qc.invalidateQueries({ queryKey: queryKeys.balance() });

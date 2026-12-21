@@ -43,6 +43,11 @@ export interface CharacterBuilderClientOptions {
 }
 
 /** Typed REST client for characterbuilder_api. Every method returns the unwrapped `data`. */
+export type GenerationSubmission = GenerateRequestInput & {
+  /** Render from the approved 3D head. An uploaded portrait remains a separate likeness reference. */
+  approvedHead?: string;
+};
+
 export class CharacterBuilderClient {
   constructor(private readonly opts: CharacterBuilderClientOptions) {}
 
@@ -233,8 +238,19 @@ export class CharacterBuilderClient {
       req
     );
   }
-  generate(req: GenerateRequestInput) {
-    return this.json<Generation>('POST', ROUTES.generate, undefined, req);
+  generate({ approvedHead, ...request }: GenerationSubmission) {
+    const payload: GenerateRequestInput = approvedHead
+      ? {
+          ...request,
+          params: { ...request.params, headModel: true },
+          referenceImage: approvedHead,
+          referenceImages: [
+            ...(request.referenceImage ? [request.referenceImage] : []),
+            ...(request.referenceImages ?? []),
+          ],
+        }
+      : request;
+    return this.json<Generation>('POST', ROUTES.generate, undefined, payload);
   }
   /** The same grouped art style catalog used by the generation request. */
   getVisualStyles() {
