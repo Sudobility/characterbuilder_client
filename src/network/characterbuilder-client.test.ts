@@ -36,6 +36,42 @@ function fakeClient(
 }
 
 describe('CharacterBuilderClient', () => {
+  it('sends the selected hairstyle tile separately from the original photo', async () => {
+    const tileUrl = 'https://example.test/hairstyles/center-part-female.webp';
+    const referenceImage = 'data:image/jpeg;base64,cGhvdG8=';
+    const network: NetworkClient = {
+      async request(request) {
+        if (request.url === tileUrl) {
+          expect(request.headers?.Authorization).toBeUndefined();
+          return {
+            status: 200,
+            headers: { 'content-type': 'image/webp' },
+            body: new Uint8Array([1, 2, 3, 4]),
+          };
+        }
+        expect(JSON.parse(request.body as string)).toMatchObject({
+          params: { requestedHairstyle: 'center-part' },
+          referenceImage,
+          hairstyleReference: 'data:image/webp;base64,AQIDBA==',
+        });
+        expect(request.body).not.toContain(tileUrl);
+        return jsonResponse(200, successResponse({ id: 'generation' }));
+      },
+    };
+    const client = new CharacterBuilderClient({
+      network,
+      baseUrl: 'http://api.test',
+      getToken: async () => 'tok',
+    });
+    await expect(
+      client.generate({
+        referenceImage,
+        params: { requestedHairstyle: 'center-part' },
+        hairstylePreviewUrl: tileUrl,
+      })
+    ).resolves.toMatchObject({ id: 'generation' });
+  });
+
   it('unwraps a success envelope', async () => {
     const { client, calls } = fakeClient(() =>
       jsonResponse(200, successResponse({ userId: 'u1', credits: 5 }))

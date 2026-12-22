@@ -32,6 +32,26 @@ const API_BASE_PATH = '/api/v1';
 
 type Query = Record<string, string | number | undefined>;
 
+function encodeBase64(bytes: Uint8Array): string {
+  const alphabet =
+    'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+  const encoded: string[] = [];
+  for (let index = 0; index < bytes.length; index += 3) {
+    const first = bytes[index]!;
+    const second = bytes[index + 1] ?? 0;
+    const third = bytes[index + 2] ?? 0;
+    encoded.push(
+      alphabet[first >> 2]!,
+      alphabet[((first & 3) << 4) | (second >> 4)]!,
+      index + 1 < bytes.length
+        ? alphabet[((second & 15) << 2) | (third >> 6)]!
+        : '=',
+      index + 2 < bytes.length ? alphabet[third & 63]! : '='
+    );
+  }
+  return encoded.join('');
+}
+
 export interface CharacterBuilderClientOptions {
   network: NetworkClient;
   /** API origin, e.g. `http://localhost:8040` (no `/api/v1`). */
@@ -46,6 +66,8 @@ export interface CharacterBuilderClientOptions {
 export type GenerationSubmission = GenerateRequestInput & {
   /** Render from the approved 3D head. An uploaded portrait remains a separate likeness reference. */
   approvedHead?: string;
+  /** Public URL of the exact hairstyle tile picked by the user. */
+  hairstylePreviewUrl?: string;
 };
 
 export class CharacterBuilderClient {
@@ -238,17 +260,48 @@ export class CharacterBuilderClient {
       req
     );
   }
-  generate({ approvedHead, ...request }: GenerationSubmission) {
+  private async hairstyleGuide(url: string): Promise<string | undefined> {
+    try {
+      const { status, headers, body } = await this.opts.network.request({
+        method: 'GET',
+        url,
+      });
+      const mime = headers['content-type']?.split(';')[0];
+      if (
+        status !== 200 ||
+        !mime ||
+        !/^image\/(webp|jpeg|png)$/.test(mime) ||
+        body.length > 550_000
+      )
+        return undefined;
+      return `data:${mime};base64,${encodeBase64(body)}`;
+    } catch {
+      return undefined;
+    }
+  }
+
+  async generate({
+    approvedHead,
+    hairstylePreviewUrl,
+    ...request
+  }: GenerationSubmission) {
+    const hairstyleReference =
+      hairstylePreviewUrl && request.params?.requestedHairstyle
+        ? await this.hairstyleGuide(hairstylePreviewUrl)
+        : undefined;
+    const submission = hairstyleReference
+      ? { ...request, hairstyleReference }
+      : request;
     const payload: GenerateRequestInput = approvedHead
       ? {
-          ...request,
+          ...submission,
           params: { ...request.params, headModel: true },
           referenceImage: approvedHead,
           referenceImages: request.referenceImage
             ? [request.referenceImage, ...(request.referenceImages ?? [])]
             : request.referenceImages,
         }
-      : request;
+      : submission;
     return this.json<Generation>('POST', ROUTES.generate, undefined, payload);
   }
   /** The same grouped art style catalog used by the generation request. */
